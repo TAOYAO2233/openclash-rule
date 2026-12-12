@@ -5,6 +5,7 @@
 DOMAIN-SUFFIX,naiyous.com
 DOMAIN-SUFFIX,time.windows.com
 DOMAIN-SUFFIX,girigirilove.com
+DOMAIN-SUFFIX,bg.girigirilove.com
 DOMAIN-SUFFIX,lanzov.com
 DOMAIN-SUFFIX,hao123.com
 DOMAIN-SUFFIX,hltv.org
@@ -20,8 +21,6 @@ DOMAIN-SUFFIX,aiwan.pro
 
 # 域名关键字匹配
 DOMAIN-KEYWORD,baidu
-DOMAIN-KEYWORD,girigirilove
-DOMAIN-KEYWORD,girigirilove.top
 DOMAIN-KEYWORD,webgl3d
 # IP段匹配
 
