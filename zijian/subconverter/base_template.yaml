@@ -1,7 +1,7 @@
 # ==============================================================================
 # Subconverter 专用 Clash 基础模板 (base_template.yaml)
-# 包含防 DNS 泄露的 Fake-IP DNS 模块、TUN 模式及流量嗅探设置
-# 配合 custom.ini 中的 clash_rule_base 使用
+# 提供 Fake-IP DNS、TUN、流量嗅探和链式代理提供者
+# 配合 zijian.ini 中的 clash_rule_base 使用
 # ==============================================================================
 
 port: 7890
@@ -70,7 +70,7 @@ tun:
   auto-redirect: true
   auto-detect-interface: true
   route-exclude-address-set:
-    - "rule-set:cn_ip"
+    - cn_ip
 
 dns:
   enable: true
@@ -120,3 +120,44 @@ dns:
     - "https://cloudflare-dns.com/dns-query#🚀 节点选择"
     - "tls://8.8.4.4#🚀 节点选择"
     - "tls://1.1.1.1#🚀 节点选择"
+
+rule-providers:
+  private_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./ruleset/private_domain.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
+    interval: 86400
+  cn_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./ruleset/cn_domain.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    interval: 86400
+  cn_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    path: ./ruleset/cn_ip.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
+    interval: 86400
+
+# 启用链式代理时，在生成的配置中用实际落地节点替换对应的 payload。
+# 前置节点应与落地节点分开，避免将落地节点同时选为前置出口。
+proxy-providers:
+  chain_landing:
+    type: inline
+    override:
+      dialer-proxy: "🛫 前置节点"
+    payload:
+      - name: "待配置普通落地节点"
+        type: reject
+  residential_landing:
+    type: inline
+    override:
+      dialer-proxy: "🛫 住宅前置节点"
+    payload:
+      - name: "待配置住宅落地节点"
+        type: reject
