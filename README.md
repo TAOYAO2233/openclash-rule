@@ -9,6 +9,7 @@
 | 用现有订阅生成分流配置 | [zijian.ini](zijian/subconverter/zijian.ini) | 包含应用分流、地区分组、测速和故障转移，引用 [基础 YAML 模板](zijian/subconverter/base_template.yaml) |
 | 使用其他订阅转换方案 | [Lite version.ini](zijian/subconverter/Lite%20version.ini)、[dnsfxl.ini](zijian/subconverter/dnsfxl.ini)、[qichiyu.ini](qichiyu/qichiyu.ini) | Lite 包含 AI、媒体和广告过滤分组。dnsfxl 包含住宅代理、雀魂和 AI 分流。qichiyu 使用同目录的补充规则 |
 | 手动填写节点订阅并导入 YAML | [config.yaml](zijian/configs/config.yaml) | 普通分流模板，包含地区分组、DNS、TUN 和分流规则 |
+| 在 Clash Verge Rev 或其他 Mihomo 桌面客户端使用 | [clash-verge.yaml](zijian/desktop/clash-verge.yaml) | 桌面分流模板，默认仅监听本机，TUN 按需启用 |
 | 配置前置代理与落地节点 | [config dialer.yaml](zijian/configs/config%20dialer.yaml) | 通过 `dialer-proxy` 指定前置代理，分别配置落地和住宅节点 |
 | 向已有配置应用覆写 | [fuxie.yaml](zijian/overrides/fuxie.yaml) | 提供全局设置、DNS、策略组和规则，按需合并 |
 
@@ -33,6 +34,10 @@
 2. 使用链式代理模板时，填写 `provider1.payload` 和 `provider2.payload` 中的节点信息，再为 `🛫 前置节点` 和 `🛫 住宅前置节点` 选择出口。前置出口应避开经由自身转发的落地节点。
 3. 按运行环境调整 DNS、TUN、监听端口和控制接口。若控制接口需要监听 `0.0.0.0`，请设置 `secret`。仅在本机使用时可限制为本机监听。
 4. 确认内核支持模板使用的 `mrs` 规则集。链式模板还需要支持 `dialer-proxy`。通过客户端配置检查后导入。已安装 Mihomo 时，可用 `mihomo -t -f ./config.yaml` 检查，将文件名替换为实际配置路径。
+
+### 导入桌面版配置
+
+将 `proxy-providers.Airport1.url` 替换成自己的 Clash / Mihomo 节点订阅地址，把 YAML 拖到 Clash Verge Rev 的「订阅」页面并选中。日常使用可开启「系统代理」。需要接管不支持系统代理的应用时，可在客户端开启 TUN。[Clash Verge Rev 导入指南](https://www.clashverge.dev/guide/profile.html#本地配置)
 
 ## 单独使用分流规则
 

@@ -1,0 +1,159 @@
+# Clash Verge Rev / Mihomo 桌面配置。导入前请填写 Airport1 的 Clash / Mihomo 订阅地址。
+mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: warning
+ipv6: false
+tcp-concurrent: true
+
+profile:
+  store-selected: true
+  store-fake-ip: false  # Fake-IP 映射使用内核有上限的内存缓存
+
+# 默认使用系统代理。需要接管不支持系统代理的应用时，在客户端启用 TUN。
+tun:
+  enable: false
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  dns-hijack: ["any:53", "tcp://any:53"]
+
+dns:
+  enable: true
+  listen: 127.0.0.1:1053
+  ipv6: false
+  respect-rules: true
+  cache-max-size: 2048  # 每个 DNS 解析器的缓存条目上限
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - "rule-set:private_domain,cn_domain"
+    - "+.localhost"
+    - "+.local"
+    - "+.lan"
+    - "+.home.arpa"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "time.*.com"
+    - "+.pool.ntp.org"
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  # 节点域名和直连流量的解析独立于主代理组。
+  proxy-server-nameserver: &local-dns
+    - "https://dns.alidns.com/dns-query#DIRECT"
+    - "https://doh.pub/dns-query#DIRECT"
+  direct-nameserver: *local-dns
+  direct-nameserver-follow-policy: false
+  nameserver: &proxy-dns
+    - "https://cloudflare-dns.com/dns-query#🚀 节点选择"
+    - "https://dns.google/dns-query#🚀 节点选择"
+  nameserver-policy:
+    "rule-set:private_domain,cn_domain": *local-dns
+    "rule-set:gfw_domain,geolocation-!cn": *proxy-dns
+
+proxy-providers:
+  Airport1:
+    type: http
+    url: "https://example.invalid/replace-with-subscription"
+    path: ./proxy_providers/clash-verge-airport1.yaml
+    interval: 86400
+    proxy: DIRECT
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+      timeout: 5000
+      expected-status: 204
+
+# 以下锚点供策略组复用。
+group-options:
+  app: &app
+    type: select
+    proxies: [🚀 节点选择, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇺🇲 美国节点, 🌐 全部节点, 🎯 全球直连]
+  select: &select {type: select, use: [Airport1], empty-fallback: REJECT}
+  auto: &auto {type: url-test, use: [Airport1], empty-fallback: REJECT, url: "https://www.gstatic.com/generate_204", interval: 300, tolerance: 50, expected-status: 204}
+  fallback: &fallback {type: fallback, use: [Airport1], empty-fallback: REJECT, url: "https://www.gstatic.com/generate_204", interval: 300, expected-status: 204}
+
+proxy-groups:
+  - {name: 🚀 节点选择, type: select, proxies: [🌐 全部节点, ♻️ 自动选择, 🔯 香港故转, 🔯 日本故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 美国自动, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇺🇲 美国节点, 🎯 全球直连]}
+  - {name: 🌐 全部节点, <<: *select}
+  - {name: ♻️ 自动选择, <<: *auto}
+  - {name: 🇭🇰 香港节点, <<: *select, filter: &hk "(?i)🇭🇰|香港|Hong[ -]?Kong|(^|[^A-Za-z])HK([^A-Za-z]|$)"}
+  - {name: 🇯🇵 日本节点, <<: *select, filter: &jp "(?i)🇯🇵|日本|东京|大阪|Japan|(^|[^A-Za-z])JP([^A-Za-z]|$)"}
+  - {name: 🇺🇲 美国节点, <<: *select, filter: &us "(?i)🇺🇸|🇺🇲|美国|United[ -]?States|(^|[^A-Za-z])US([^A-Za-z]|$)"}
+  - {name: 🔯 香港故转, <<: *fallback, filter: *hk}
+  - {name: 🔯 日本故转, <<: *fallback, filter: *jp}
+  - {name: ♻️ 香港自动, <<: *auto, filter: *hk}
+  - {name: ♻️ 日本自动, <<: *auto, filter: *jp}
+  - {name: ♻️ 美国自动, <<: *auto, filter: *us}
+  - {name: 📹 YouTube, <<: *app}
+  - {name: 🍀 Google, <<: *app}
+  - {name: 🤖 ChatGPT, <<: *app}
+  - {name: 👨🏿‍💻 GitHub, <<: *app}
+  - {name: 🐬 OneDrive, <<: *app}
+  - {name: 🪟 Microsoft, <<: *app}
+  - {name: 🎵 TikTok, <<: *app}
+  - {name: 📲 Telegram, <<: *app}
+  - {name: 🎥 NETFLIX, <<: *app}
+  - {name: ✈️ Speedtest, <<: *app}
+  - {name: 💶 PayPal, <<: *app}
+  - {name: 🍎 Apple, type: select, proxies: [🎯 全球直连, 🚀 节点选择]}
+  - {name: 🎯 全球直连, type: select, proxies: [DIRECT]}
+  - {name: 🐟 漏网之鱼, <<: *app}
+
+# 普通分流版的规则和规则提供者
+rules:
+  - RULE-SET,private_domain,🎯 全球直连
+  - RULE-SET,zijiandirect,🎯 全球直连
+  - RULE-SET,proxylite,🚀 节点选择
+  - RULE-SET,ai,🤖 ChatGPT
+  - RULE-SET,github_domain,👨🏿‍💻 GitHub
+  - RULE-SET,apple_domain,🍎 Apple
+  - RULE-SET,youtube_domain,📹 YouTube
+  - RULE-SET,google_domain,🍀 Google
+  - RULE-SET,onedrive_domain,🐬 OneDrive
+  - RULE-SET,microsoft_domain,🪟 Microsoft
+  - RULE-SET,tiktok_domain,🎵 TikTok
+  - RULE-SET,speedtest_domain,✈️ Speedtest
+  - RULE-SET,telegram_domain,📲 Telegram
+  - RULE-SET,netflix_domain,🎥 NETFLIX
+  - RULE-SET,paypal_domain,💶 PayPal
+  - RULE-SET,geolocation-!cn,🚀 节点选择
+  - RULE-SET,cn_domain,🎯 全球直连
+  - RULE-SET,google_ip,🍀 Google,no-resolve
+  - RULE-SET,netflix_ip,🎥 NETFLIX,no-resolve
+  - RULE-SET,telegram_ip,📲 Telegram,no-resolve
+  - RULE-SET,cn_ip,🎯 全球直连
+  - MATCH,🐟 漏网之鱼
+
+
+# 规则集
+rule-anchor:
+  ip: &ip {type: http, interval: 86400, behavior: ipcidr, format: mrs}
+  domain: &domain {type: http, interval: 86400, behavior: domain, format: mrs}
+  class: &class {type: http, interval: 86400, behavior: classical, format: text}
+rule-providers:
+  private_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs"}
+  zijiandirect: {<<: *class, url: "https://raw.githubusercontent.com/TAOYAO2233/openclash-rule/refs/heads/main/zijian/rules/Direct.list"}
+  proxylite: {<<: *class, url: "https://raw.githubusercontent.com/TAOYAO2233/openclash-rule/refs/heads/main/zijian/rules/ProxyLite.list"}
+  ai: { <<: *domain, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/category-ai-chat-!cn.mrs" }
+  youtube_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs"}
+  google_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs"}
+  github_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs"}
+  telegram_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs"}
+  netflix_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs"}
+  paypal_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs"}
+  onedrive_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs"}
+  microsoft_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs"}
+  apple_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.mrs"}
+  speedtest_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ookla-speedtest.mrs"}
+  tiktok_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs"}
+  gfw_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.mrs"}
+  geolocation-!cn: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs"}
+  cn_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"}
+  cn_ip: {<<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs"}
+  google_ip: {<<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs"}
+  telegram_ip: {<<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs"}
+  netflix_ip: {<<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs"}

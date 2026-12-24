@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | [rules/](rules/) | 分流规则集 | 7 个 `.list` 文件，见下表 |
 | [configs/](configs/) | 完整配置 | `config.yaml`、`config dialer.yaml` |
+| [desktop/](desktop/) | Mihomo 桌面端配置 | `clash-verge.yaml` |
 | [overrides/](overrides/) | 覆写配置 | `fuxie.yaml` |
 | [subconverter/](subconverter/) | 订阅转换配置与基础模板 | `zijian.ini`、`dnsfxl.ini`、`Lite version.ini`、`base_template.yaml` |
 | [openwrt/](openwrt/) | OpenClash 插件的 OpenWrt UCI 设置 | `openclash` |
