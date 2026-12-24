@@ -21,7 +21,7 @@ proxy-providers:
       udp: true
       down: "100 Mbps"
       up: "30 Mbps"
-      skip-cert-verify: true  #跳过证书验证
+      skip-cert-verify: false  # 验证节点的 TLS 证书
 
 
 # global-ua: clash.meta
@@ -70,18 +70,18 @@ profile:
 # geodata-loader: memconservative/standard  # GEO加载模式
 # geodata-mode: false/true  # GEO模式
 geo-auto-update: true  # GEO自动更新
-geo-auto-update-interval: 48  # GEO自动更新间隔 
-geo-url:  # GEO地址
-  geoip: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip.dat"
-  geosite: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite.dat"
-  mmdb: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geo.mmdb"
-  asn: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/asn.mmdb"
+geo-update-interval: 48  # GEO 自动更新间隔，单位为小时
+geox-url:
+  geoip: "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat"
+  geosite: "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat"
+  mmdb: "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb"
+  asn: "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb"
   
 
-# 控制面板
-external-controller: 0.0.0.0:9090
-secret: ""    # 控制面板密码
-external-ui: "/etc/openclash/run"  #external-ui 路径如果出现报错，根据你使用的插件进行调整，比如openclash改为： /etc/openclash/run  ，裸核跑改为/etc/mihomo/run
+# 独立运行 Mihomo 时仅监听本机。OpenClash 启动时按插件设置改写控制接口和密码。
+external-controller: 127.0.0.1:9090
+secret: ""
+external-ui: ui
 external-ui-name: zashboard
 external-ui-url: "https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip"
 
@@ -114,6 +114,7 @@ sniffer:
     - "+.msftncsi.com"
 
 # 入站
+# 独立运行 Mihomo 时使用此 TUN 配置。OpenClash 按 LuCI 的运行模式生成运行配置。
 tun:
   enable: true
   stack: mixed      # system/gvisor/mixed
@@ -125,7 +126,7 @@ tun:
   # gso: false
   # gso-max-size: 65536
   route-exclude-address-set:
-    - "rule-set:cn_ip"
+    - cn_ip
 
 # DNS模块
 dns:
@@ -186,15 +187,11 @@ dns:
       - '+.facebook.com'
 
 # 锚点
-pr: &pr {type: select, proxies: [🚀 节点选择, 🔗 链式代理主, 🔗 链式代理副, 🛫 前置节点, 🛬 落地节点, 🛫 前置节点1, ✈️ 中转节点1, 🛬 落地节点1, 🛫 住宅前置节点, 🔯 香港故转, 🔯 日本故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇺🇲 美国节点, 🌐 全部节点, 🎯 全球直连]}
+pr: &pr {type: select, proxies: [🚀 节点选择, 🔯 香港故转, 🔯 日本故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇺🇲 美国节点, 🌐 全部节点, 🎯 全球直连]}
 
 # 代理策略组
 proxy-groups:
-  - {name: 🔗 链式代理主, type: relay, proxies: [🛫 前置节点, 🛬 落地节点]}
-  - {name: 🔗 链式代理副, type: relay, proxies: [🛫 前置节点1, ✈️ 中转节点1, 🛬 落地节点1]}
-  - {name: 🏠 住宅链式代理, type: relay, proxies: [🛫 住宅前置节点, 🏠 住宅IP]}
-  - {name: 🚀 节点选择, type: select, proxies: [🔗 链式代理主, 🔗 链式代理副, 🏠 住宅链式代理, 🛫 前置节点, ✈️ 中转节点1, 🛬 落地节点, 🔯 香港故转, 🔯 日本故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 美国自动, ♻️ 自动选择, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇺🇲 美国节点, 🌐 全部节点, 🎯 全球直连]}
-  - {name: 🏠 住宅代理, type: select, proxies: [🏠 住宅链式代理, 🔗 链式代理主, 🔗 链式代理副, 🚀 节点选择]}
+  - {name: 🚀 节点选择, type: select, proxies: [🌐 全部节点, ♻️ 自动选择, 🔯 香港故转, 🔯 日本故转, ♻️ 香港自动, ♻️ 日本自动, ♻️ 美国自动, 🇭🇰 香港节点, 🇯🇵 日本节点, 🇺🇲 美国节点, 🎯 全球直连]}
   - {name: 📹 YouTube,<<: *pr}
   - {name: 🍀 Google,<<: *pr}
   - {name: 🤖 ChatGPT,<<: *pr}
@@ -209,13 +206,6 @@ proxy-groups:
   - {name: 🍎 Apple, type: select, proxies: [直连, 🚀 节点选择]}
   - {name: 🎯 全球直连, type: select, proxies: [直连]}
   - {name: 🐟 漏网之鱼,<<: *pr}
-  - {name: 🛫 前置节点, type: select, include-all: true, proxies: [♻️ 自动选择, ♻️ 香港自动, 🔯 香港故转]}
-  - {name: 🛬 落地节点, type: select, include-all: true}
-  - {name: 🛫 前置节点1, type: select, include-all: true, proxies: [♻️ 自动选择, ♻️ 香港自动, 🔯 香港故转]}
-  - {name: ✈️ 中转节点1, type: select, include-all: true}
-  - {name: 🛬 落地节点1, type: select, include-all: true}
-  - {name: 🛫 住宅前置节点, type: select, include-all: true, proxies: [♻️ 自动选择, ♻️ 香港自动, 🔯 香港故转]}
-  - {name: 🏠 住宅IP, type: select, include-all: true}
   - {name: 🇭🇰 香港节点, type: select, include-all: true, filter: "(?i)港|hk|hongkong|hong kong"}
   - {name: 🇯🇵 日本节点, type: select, include-all: true, filter: "(?i)日|jp|japan"}
   - {name: 🇺🇲 美国节点, type: select, include-all: true, filter: "(?i)美|us|unitedstates|united states"}
@@ -224,8 +214,8 @@ proxy-groups:
   - {name: ♻️ 香港自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: "(?=.*(港|HK|(?i)Hong))^((?!(台|日|韩|新|深|美)).)*$"}
   - {name: ♻️ 日本自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: "(?=.*(日|JP|(?i)Japan))^((?!(港|台|韩|新|美)).)*$" }
   - {name: ♻️ 美国自动, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: "(?=.*(美|US|(?i)States|America))^((?!(港|台|日|韩|新)).)*$"}
-  - {name: ♻️ 自动选择, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: "^((?!(直连|住宅IP|SS)).)*$"}
-  - {name: 🌐 全部节点, type: select, include-all: true}
+  - {name: ♻️ 自动选择, type: url-test, include-all: true, tolerance: 20, interval: 300, filter: "^((?!(直连|SS)).)*$"}
+  - {name: 🌐 全部节点, type: select, use: [Airport1], empty-fallback: REJECT}
 
 
 #规则匹配
@@ -233,7 +223,6 @@ rules:
   - RULE-SET,private_domain,🎯 全球直连
   - RULE-SET,zijiandirect,🎯 全球直连
   - RULE-SET,proxylite,🚀 节点选择
-  - RULE-SET,zhuzhaidaili,🏠 住宅代理
   - RULE-SET,ai,🤖 ChatGPT
   - RULE-SET,github_domain,👨🏿‍💻 GitHub
   - RULE-SET,apple_domain,🍎 Apple
@@ -264,7 +253,6 @@ rule-providers:
   private_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs"}
   zijiandirect: {<<: *class, url: "https://raw.githubusercontent.com/TAOYAO2233/openclash-rule/refs/heads/main/zijian/rules/Direct.list"}
   proxylite: {<<: *class, url: "https://raw.githubusercontent.com/TAOYAO2233/openclash-rule/refs/heads/main/zijian/rules/ProxyLite.list"}
-  zhuzhaidaili: {<<: *class, url: "https://raw.githubusercontent.com/TAOYAO2233/openclash-rule/refs/heads/main/zijian/rules/zhuzhaidaili.list"}
   ai: { <<: *domain, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/category-ai-chat-!cn.mrs" }
   youtube_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs"}
   google_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs"}

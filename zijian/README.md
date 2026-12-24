@@ -7,7 +7,7 @@
 | 目录 | 用途 | 文件 |
 | --- | --- | --- |
 | [rules/](rules/) | 分流规则集 | 7 个 `.list` 文件，见下表 |
-| [configs/](configs/) | 完整配置 | `config.yaml`、`config dialer.yaml`、`clash.yaml` |
+| [configs/](configs/) | 完整配置 | `config.yaml`、`config dialer.yaml` |
 | [overrides/](overrides/) | 覆写配置 | `fuxie.yaml` |
 | [subconverter/](subconverter/) | 订阅转换配置与基础模板 | `zijian.ini`、`dnsfxl.ini`、`Lite version.ini`、`base_template.yaml` |
 | [openwrt/](openwrt/) | OpenClash 插件的 OpenWrt UCI 设置 | `openclash` |
@@ -27,7 +27,7 @@
 
 ## 配置说明
 
-- [config.yaml](configs/config.yaml) 和 [clash.yaml](configs/clash.yaml)：包含订阅提供者、策略组、DNS 和分流规则的完整配置。
+- 普通分流模板包含订阅提供者、策略组、DNS 和 TUN。[config.yaml](configs/config.yaml)
 - [config dialer.yaml](configs/config%20dialer.yaml)：包含 `dialer-proxy` 链式代理设置的完整配置。
 - [fuxie.yaml](overrides/fuxie.yaml)：覆写配置，包含全局设置、DNS、策略组和规则。
 - [zijian.ini](subconverter/zijian.ini)：Subconverter 自定义配置，通过 `clash_rule_base` 引用同目录的 [base_template.yaml](subconverter/base_template.yaml)。基础模板提供 DNS、TUN 和流量嗅探设置。
@@ -42,7 +42,8 @@
 | 旧位置 | 新位置 |
 | --- | --- |
 | `zijian/*.list` | `zijian/rules/*.list` |
-| `zijian/config.yaml`、`zijian/config dialer.yaml`、`zijian/clash.yaml` | `zijian/configs/` 下的同名文件 |
+| `zijian/config.yaml`、`zijian/config dialer.yaml` | `zijian/configs/` 下的同名文件 |
+| 旧版 `clash.yaml` | 普通分流使用 `zijian/configs/config.yaml`，链式代理使用 `zijian/configs/config dialer.yaml` |
 | `zijian/fuxie.yaml` | `zijian/overrides/fuxie.yaml` |
 | `zijian/*.ini`、`zijian/base_template.yaml` | `zijian/subconverter/` 下的同名文件 |
 | `zijian/openclash` | `zijian/openwrt/openclash` |
